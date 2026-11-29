@@ -8,6 +8,10 @@ const { createMock } = require('./mock');
 const EXT = path.resolve(__dirname, '../udemy-toolkit');
 // 브라우저 표시 언어: 기본은 영어(en-US). 한국어 화면을 시험하려면 UXK_TEST_LANG=ko 로 실행한다
 const TEST_LANG = process.env.UXK_TEST_LANG || 'en-US';
+// 국내 송금 후원 주소(비어 있으면 숨김)는 lib/common.js의 UXK.LINKS 값을 그대로 따른다
+const LINK_SRC = fs.readFileSync(path.join(EXT, 'lib/common.js'), 'utf8');
+const TOSS_QR = (/\btossQr: '([^']*)'/.exec(LINK_SRC) || [])[1] || '';
+const TOSS = (/\btoss: '([^']*)'/.exec(LINK_SRC) || [])[1] || '', KAKAOPAY = (/\bkakaopay: '([^']*)'/.exec(LINK_SRC) || [])[1] || '';
 const results = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -405,13 +409,62 @@ async function playerTests(page, mock, sw) {
   await page.click('.uxk-toolbar button:text("Copy Transcript")', { force: true });
   const askedOk = await waitToast(page, /Glad that helped/, 5000).then(() => true).catch(() => false);
   const reviewToast = await page.evaluate(() => { const t = [...document.querySelectorAll('.uxk-toast')].find((n) => /Glad that helped/.test(n.textContent)); return t ? { role: t.getAttribute('role'), btns: [...t.querySelectorAll('.uxk-toast-btn')].map((b) => b.textContent) } : null; });
-  check('만족한 순간: 대본 복사 3번째에 평가 요청 알림 (평가·나중에·다시 묻지 않기·후원, 읽어 주는 status)', askedOk && reviewToast && reviewToast.role === 'status' && reviewToast.btns.join('|') === 'Leave a review|Maybe later|Don\'t ask again|Buy me a coffee', JSON.stringify(reviewToast));
+  check('만족한 순간: 대본 복사 3번째에 평가 요청 알림 (평가·나중에·다시 묻지 않기, 후원은 섞지 않음, 읽어 주는 status)', askedOk && reviewToast && reviewToast.role === 'status' && reviewToast.btns.join('|') === 'Leave a review|Maybe later|Don\'t ask again', JSON.stringify(reviewToast));
   await page.click('.uxk-toast-btn:text("Don\'t ask again")');
   await sleep(300);
   await page.click('.uxk-toolbar button:text("Copy Transcript")', { force: true });
   await sleep(1200);
   const fbAfter = await sw.evaluate(async () => (await chrome.storage.local.get('uxk_feedback')).uxk_feedback);
   check('만족한 순간: "다시 묻지 않기" 뒤로는 묻지 않음', fbAfter && fbAfter.done === true && !!fbAfter.askedAt && !(await toastText(page)).includes('Glad that helped'), JSON.stringify(fbAfter));
+  await sw.evaluate(async () => chrome.storage.local.remove('uxk_feedback'));
+
+  // 새 소식 알림: 오래·충분히 쓴 사람에게 강의를 끝까지 본 순간 버전마다 한 번, 누르면 새 소식 페이지
+  const fireEnded = () => page.evaluate(() => document.querySelector('video').dispatchEvent(new Event('ended')));
+  await fireEnded();
+  await sleep(800);
+  check('새 소식: 기록이 적은 사람에게는 강의가 끝나도 알리지 않음', !/has been updated/.test(await toastText(page)));
+  await sw.evaluate(async () => {
+    const st = (await chrome.storage.local.get('uxk_stats')).uxk_stats || { days: {} };
+    st.days = st.days || {};
+    st.days[new Date(Date.now() - 40 * 864e5).toISOString().slice(0, 10)] = { sec: 4 * 3600, courses: {} };
+    await chrome.storage.local.set({ uxk_stats: st });
+  });
+  await fireEnded();
+  const newsAsked = await waitToast(page, /has been updated/, 5000).then(() => true).catch(() => false);
+  const newsBtns = await page.evaluate(() => { const t = [...document.querySelectorAll('.uxk-toast')].find((n) => /has been updated/.test(n.textContent)); return t ? [...t.querySelectorAll('.uxk-toast-btn')].map((b) => b.textContent) : null; });
+  const fbNews = await sw.evaluate(async () => (await chrome.storage.local.get('uxk_feedback')).uxk_feedback);
+  check('새 소식: 강의를 끝까지 보면 알림 (새 소식 보기·알림 끄기), 이 버전은 본 것으로 기록', newsAsked && newsBtns && newsBtns.join('|') === "See what's new|Don't show update notes" && fbNews && typeof fbNews.newsSeen === 'string' && fbNews.newsSeen.length > 0, JSON.stringify({ newsBtns, fbNews }));
+  const newsPagePromise = page.context().waitForEvent('page', { timeout: 5000 });
+  await page.click('.uxk-toast-btn:text("See what\'s new")');
+  const newsPage = await newsPagePromise.catch(() => null);
+  if (newsPage) await newsPage.waitForSelector('#support-btns a', { timeout: 5000 }).catch(() => {});
+  const newsInfo = newsPage ? await newsPage.evaluate(() => ({ url: location.pathname, h: [...document.querySelectorAll('h2')].map((n) => n.textContent), links: [...document.querySelectorAll('#support-btns a')].map((a) => a.href), qrHidden: document.getElementById('toss-qr').hidden })) : null;
+  check('새 소식: 누르면 새 소식 페이지 (바뀐 점·개발자 편지·후원 링크, 영어 화면엔 토스 QR 없음)', newsInfo && newsInfo.url.endsWith('/pages/news.html') && newsInfo.h.join('|') === "What's new|A note from the developer" && newsInfo.links.join() === 'https://buymeacoffee.com/ys_doing1' && newsInfo.qrHidden, JSON.stringify(newsInfo));
+  if (newsPage) {
+    for (const scheme of ['light', 'dark']) {
+      await newsPage.emulateMedia({ colorScheme: scheme });
+      const nc = await lowContrastOf(newsPage, 'body');
+      check(`새 소식 페이지 글자 색 대비 (${scheme === 'light' ? '밝은' : '어두운'} 화면)`, nc.length === 0, nc.join(' | '));
+    }
+    await newsPage.click('#news-never');
+    await sleep(300);
+    const offTxt = await newsPage.$eval('#news-never-done', (n) => n.textContent);
+    check('새 소식 페이지: "알림 끄기"를 누르면 꺼짐 표시', /Update notes are off/.test(offTxt) && (await sw.evaluate(async () => (await chrome.storage.local.get('uxk_feedback')).uxk_feedback)).newsNever === true, offTxt);
+    await newsPage.close();
+  }
+  await sw.evaluate(async () => chrome.storage.local.set({ uxk_feedback: { newsSeen: '0.0' } }));
+  await fireEnded();
+  await sleep(800);
+  check('새 소식: 이전 버전만 본 사람에게는 다시 알림', /has been updated/.test(await toastText(page)));
+  await page.evaluate(() => document.querySelectorAll('.uxk-toast').forEach((n) => n.remove()));
+  await fireEnded();
+  await sleep(800);
+  check('새 소식: 같은 버전은 두 번 알리지 않음', !/has been updated/.test(await toastText(page)));
+  await sw.evaluate(async () => {
+    const st = (await chrome.storage.local.get('uxk_stats')).uxk_stats || { days: {} };
+    delete st.days[new Date(Date.now() - 40 * 864e5).toISOString().slice(0, 10)];
+    await chrome.storage.local.set({ uxk_stats: st });
+  });
   await sw.evaluate(async () => chrome.storage.local.remove('uxk_feedback'));
 
   // 메모
@@ -474,6 +527,7 @@ async function playerTests(page, mock, sw) {
 
   // 메모 드로어
   await page.click('.uxk-toolbar button[aria-label="More"]', { force: true });
+  check('⋯ 메뉴에 "개발자 응원하기" (새 소식 페이지의 편지로)', await page.$$eval('.uxk-modal .uxk-menu-item', (n) => n.some((b) => b.textContent === 'Support the developer')));
   await page.click('.uxk-modal button:text("View / export my notes")');
   await page.waitForSelector('.uxk-drawer.uxk-open .uxk-note');
   check('메모 드로어에 메모 표시', (await page.$eval('.uxk-drawer .uxk-note-x', (n) => n.textContent)).includes('리스트 컴프리헨션'));
@@ -584,6 +638,8 @@ async function optionsTests(context, sw, extId) {
   await pop.goto(`chrome-extension://${extId}/pages/popup.html`);
   await pop.waitForFunction(() => document.getElementById('today-txt').textContent.length > 0);
   check('팝업 로드', true, await pop.$eval('#today-txt', (n) => n.textContent));
+  const supLinks = await pop.$$eval('#support:not([hidden]) a', (n) => n.map((a) => `${a.textContent}=${a.href}`));
+  check('팝업 아래 작은 후원 링크 (영어 화면은 BMC만)', supLinks.join() === 'Buy me a coffee=https://buymeacoffee.com/ys_doing1', supLinks.join());
   check('팝업·설정 페이지의 언어 표시(lang)가 화면 글자(영어)와 맞음', (await pop.evaluate(() => document.documentElement.lang)) === 'en' && (await opt.evaluate(() => document.documentElement.lang)) === 'en');
   for (const scheme of ['light', 'dark']) {
     await pop.emulateMedia({ colorScheme: scheme });
@@ -917,7 +973,22 @@ async function koreanTests() {
     await pop.waitForSelector('#today-txt');
     const p = await pop.evaluate(() => ({ lang: document.documentElement.lang, text: document.body.innerText }));
     check('한국어: 팝업', p.lang === 'ko' && p.text.includes('오늘') && p.text.includes('내 학습 열기') && p.text.includes('화면 구조 점검') && /\d+분/.test(p.text), p.text.replace(/\s+/g, ' ').slice(0, 120));
+    await pop.waitForSelector('#support:not([hidden]) a', { timeout: 5000 });
+    const krSup = await pop.$$eval('#support a', (n) => n.map((a) => a.dataset.link));
+    const supText = await pop.$eval('#support', (n) => n.innerText);
+    const krWant = ['toss', 'kakaopay', 'support'].filter((k) => ({ toss: TOSS, kakaopay: KAKAOPAY, support: true })[k]);
+    check('한국어: 팝업 후원 링크 (국내 송금 먼저, 해외 카드는 뒤)', /후원:/.test(supText) && krSup.join() === krWant.join() && supText.includes('해외 카드'), `${krSup.join()} | ${supText}`);
     await pop.close();
+
+    // 새 소식 페이지
+    const news = await context.newPage();
+    await news.goto(`chrome-extension://${extId}/pages/news.html`);
+    await news.waitForSelector('#support-btns a');
+    const nk = await news.evaluate(() => ({ lang: document.documentElement.lang, title: document.title, h: [...document.querySelectorAll('h2')].map((n) => n.textContent), btn: document.querySelector('#support-btns a').textContent, never: document.querySelector('#news-never').textContent }));
+    const qrK = TOSS_QR ? await news.waitForFunction(() => { const i = document.getElementById('toss-qr-img'); return !document.getElementById('toss-qr').hidden && i.complete && i.naturalWidth > 0; }, null, { timeout: 5000 }).then(() => true).catch(() => false) : true;
+    check('한국어: 새 소식 페이지에 토스 QR (설정한 경우)', qrK);
+    check('한국어: 새 소식 페이지 (제목·편지·후원 단추)', nk.lang === 'ko' && nk.title.includes('새 소식') && nk.h.join('|') === '새 소식|개발자의 편지' && nk.btn.includes('후원') && nk.never === '강의 화면에서 새 소식 알림 끄기', JSON.stringify(nk));
+    await news.close();
 
     // 영어로 바꾸면 설정 페이지와 Udemy 화면이 영어로 돌아옴
     await opt.selectOption('[data-k="ui.lang"]', 'en');

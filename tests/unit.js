@@ -239,6 +239,31 @@ for (const [label, dir, files] of SPLITS) {
   check('만족한 순간: 문턱(일괄 5개·대본 복사 3번째·문장 10개)을 넘을 때만', !U.reviewMomentDue({}, 'bulk', 4, NOW) && U.reviewMomentDue({}, 'bulk', 5, NOW) && !U.reviewMomentDue({}, 'transcript', 2, NOW) && U.reviewMomentDue(null, 'transcript', 3, NOW) && U.reviewMomentDue({}, 'sentences', 10, NOW) && !U.reviewMomentDue({}, 'unknown', 99, NOW));
   check('만족한 순간: 닫기·미루기·최근 요청(30일)을 존중', !U.reviewMomentDue({ done: true }, 'bulk', 9, NOW) && !U.reviewMomentDue({ snoozeUntil: NOW + 1 }, 'bulk', 9, NOW) && !U.reviewMomentDue({ askedAt: NOW - 864e5 }, 'bulk', 9, NOW) && U.reviewMomentDue({ askedAt: NOW - 31 * 864e5 }, 'bulk', 9, NOW));
   check('후원 링크: 비어 있거나(숨김) Buy Me a Coffee 주소', U.LINKS.support === '' || /^https:\/\/(www\.)?buymeacoffee\.com\/[\w.-]+$/.test(U.LINKS.support), U.LINKS.support || '(empty)');
+  check('후원 링크: 토스·카카오페이는 비어 있거나(숨김) 각 서비스 주소', (U.LINKS.toss === '' || /^https:\/\/toss\.me\/[\w.-]+$/.test(U.LINKS.toss)) && (U.LINKS.kakaopay === '' || /^https:\/\/qr\.kakaopay\.com\/[\w-]+$/.test(U.LINKS.kakaopay)), `${U.LINKS.toss || '(empty)'} ${U.LINKS.kakaopay || '(empty)'}`);
+  {
+    const keep = { ...U.LINKS };
+    Object.assign(U.LINKS, { support: 'https://buymeacoffee.com/a', toss: 'https://toss.me/a', kakaopay: 'https://qr.kakaopay.com/a' });
+    const en = U.supportLinks('en').map((l) => l.key).join(), ko = U.supportLinks('ko').map((l) => l.key).join();
+    U.LINKS.toss = ''; U.LINKS.kakaopay = '';
+    const koNoKr = U.supportLinks('ko').map((l) => l.key).join();
+    U.LINKS.support = '';
+    const none = U.supportLinks('en').length + U.supportLinks('ko').length;
+    Object.assign(U.LINKS, keep);
+    check('후원 링크 목록: 영어는 BMC만, 한국어는 토스·카카오페이·BMC 순, 빈 주소는 빠짐', en === 'support' && ko === 'toss,kakaopay,support' && koNoKr === 'support' && none === 0, `${en} / ${ko} / ${koNoKr} / ${none}`);
+  }
+  {
+    // 새 소식 알림: 처음 쓴 지 28일·누적 3시간 이상, 버전마다 한 번, 끄면 안 함, 평가 요청과 14일 안에 겹치지 않음
+    const D = 864e5, T = Date.UTC(2026, 10, 29, 12);
+    const day = (ago) => new Date(T - ago * D).toISOString().slice(0, 10);
+    const used = { days: { [day(40)]: { sec: 7200 }, [day(2)]: { sec: 3600 } } };
+    const V = U.NEWS_VERSION;
+    check('새 소식: 버전 값이 있음', typeof V === 'string' && V.length > 0, V);
+    check('새 소식: 오래(28일+) 충분히(3시간+) 쓴 사람에게 보임', U.newsDue(used, {}, T) && U.newsDue(used, null, T));
+    check('새 소식: 새로 쓴 사람·조금 쓴 사람·기록 없음에는 안 보임', !U.newsDue({ days: { [day(10)]: { sec: 4 * 3600 } } }, {}, T) && !U.newsDue({ days: { [day(40)]: { sec: 3600 } } }, {}, T) && !U.newsDue({ days: {} }, {}, T) && !U.newsDue(null, {}, T));
+    check('새 소식: 날짜가 아닌 키는 무시 (seed 같은 시험용 기록)', !U.newsDue({ days: { 'seed-1': { sec: 9 * 3600 }, [day(40)]: { sec: 60 } } }, {}, T));
+    check('새 소식: 이 버전을 이미 봤거나 껐으면 안 보임, 다음 버전은 다시', !U.newsDue(used, { newsSeen: V }, T) && !U.newsDue(used, { newsNever: true }, T) && U.newsDue(used, { newsSeen: '0.0' }, T));
+    check('새 소식: 평가 요청 14일 안에는 미룸', !U.newsDue(used, { askedAt: T - 3 * D }, T) && U.newsDue(used, { askedAt: T - 15 * D }, T));
+  }
   check('평가 요청: 링크가 웹 스토어 상세·평가 페이지와 GitHub Issues', U.LINKS.store.startsWith('https://chromewebstore.google.com/detail/') && U.LINKS.reviews === U.LINKS.store + '/reviews' && U.LINKS.issues.endsWith('/issues') && !/utm_|\?/.test(U.LINKS.store));
   // 사전 점검: ko.js를 따로 읽어 틀 자리표시자({0}…)와 앞뒤 공백·줄바꿈이 영어와 한국어에서 같은지 본다
   const added = [];
