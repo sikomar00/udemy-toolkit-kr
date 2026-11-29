@@ -299,8 +299,8 @@
   };
 
   // 의견 보내기 설문지 칸 ID ('entry.123…'): 값이 있으면 버전·화면 언어·종류를 미리 채운다. 사용자가 보내기 전에 보고 고칠 수 있고, 내용은 '제출'을 눌러야 간다
-  UXK.FEEDBACK_FIELDS = { version: '', lang: '', kind: '' };
-  UXK.FEEDBACK_KINDS = { idea: '', bug: '' }; // 설문지 '종류' 질문의 선택지 글자와 똑같이 (예: bug → '문제 제보 (Bug report)')
+  UXK.FEEDBACK_FIELDS = { version: 'entry.69465211', lang: 'entry.514794202', kind: 'entry.1410778015' }; // 확장 버전 · 화면 언어 · 종류
+  UXK.FEEDBACK_KINDS = { idea: '기능 제안 (Feature idea)', bug: '문제 제보 (Bug report)' }; // 설문지 '종류' 질문의 선택지 글자와 똑같이
   UXK.feedbackUrl = function (kind = '') {
     const L = UXK.LINKS, F = UXK.FEEDBACK_FIELDS;
     if (!L.feedback) return L.issues;
