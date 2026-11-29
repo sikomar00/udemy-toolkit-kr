@@ -107,3 +107,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 .about { text-align: center; margin: 20px 0 8px; }
+.support { text-align: center; margin: 10px 0 0; }
+
+/* 새 소식 페이지 (업데이트 편지) */
+.news-wrap { max-width: 680px; margin: 0 auto; padding: 28px 20px 64px; }
+.news-wrap header.top { margin-bottom: 20px; }
+.news-list { margin: 0 0 10px; padding-left: 20px; }
+.news-list li { margin-bottom: 8px; }
+.news-list li span { display: block; }
+#letter p { margin: 0 0 10px; }
+#support-btns { margin: 14px 0 8px; }
+a.btn { display: inline-block; text-decoration: none; }
+a.btn:hover { background: var(--hl-soft); }
+a.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+a.btn.primary:hover { background: var(--accent-d); border-color: var(--accent-d); }
+.qr { display: flex; align-items: center; gap: 14px; margin: 6px 0 10px; }
+.qr img { background: #fff; padding: 10px; border: 1px solid var(--line); border-radius: 10px; } /* 어두운 화면에서도 QR 둘레에 흰 여백(인식용)을 둔다 */
+.qr figcaption b, .qr figcaption span { display: block; }
+.qr figcaption span { color: var(--muted); font-size: 12px; }

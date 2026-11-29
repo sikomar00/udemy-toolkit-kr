@@ -3,7 +3,7 @@
   const UXK = (globalThis.UXK = globalThis.UXK || {});
   if (UXK.__common) return;
   UXK.__common = true;
-  UXK.VERSION = '2.1.1';
+  UXK.VERSION = '2.2.0';
 
   // ---------------- 기본 설정 ----------------
   UXK.DEFAULTS = {
@@ -242,7 +242,7 @@
     sentences: 'uxk_sentences', // [sentence]
     speeds: 'uxk_speeds', // {courseId: rate, _global: rate}
     stats: 'uxk_stats', // {days: {YYYY-MM-DD: {sec, courses:{id:sec}}}}
-    feedback: 'uxk_feedback', // {done: bool, snoozeUntil: ms}: 평가 요청 카드를 닫은 기록 (이 기기에만 저장, 백업에는 넣지 않음)
+    feedback: 'uxk_feedback', // {done, snoozeUntil, askedAt, newsSeen, newsNever}: 평가 요청·새 소식 알림 기록 (이 기기에만 저장, 백업에는 넣지 않음)
     curriculum: (id) => 'uxk_cur_' + id,
   };
 
@@ -291,7 +291,20 @@
     reviews: 'https://chromewebstore.google.com/detail/ckeooonobjmkdpdhijpphdhpploabmbl/reviews',
     issues: 'https://github.com/sikomar00/udemy-toolkit-kr/issues',
     source: 'https://github.com/sikomar00/udemy-toolkit-kr',
-    support: 'https://buymeacoffee.com/ys_doing1', // Buy Me a Coffee. 비워 두면 후원 링크를 어디에도 보이지 않는다
+    support: 'https://buymeacoffee.com/ys_doing1', // Buy Me a Coffee(해외 카드). 비워 두면 이 후원 링크는 어디에도 보이지 않는다
+    toss: '', // 토스 송금 웹 링크 (있다면). 한국어 화면에서만 보이고, 비워 두면 숨긴다
+    tossQr: 'images/toss-qr.png', // 토스 송금 QR (휴대폰 토스 앱으로 찍는다). 한국어 화면의 새 소식 페이지에만 보인다. 비워 두면 숨긴다
+    kakaopay: 'https://qr.kakaopay.com/Ej8lqlD4b', // 카카오페이 송금코드 (https://qr.kakaopay.com/...). 한국어 화면에서만 보이고, 비워 두면 숨긴다
+  };
+
+  // 후원 링크 목록: 한국어 화면이면 국내 송금(토스·카카오페이)을 먼저, 해외 카드(BMC)는 뒤에. 주소가 빈 것은 뺀다
+  UXK.supportLinks = function (lang = UXK.i18n ? UXK.i18n.lang() : 'en') {
+    const L = UXK.LINKS;
+    const list = lang === 'ko'
+      ? [['toss', 'Support via Toss', 'Toss'], ['kakaopay', 'Support via KakaoPay', 'KakaoPay'], ['support', 'Support by card (Buy Me a Coffee)', 'card (Buy Me a Coffee)']]
+      : [['support', 'Buy me a coffee', 'Buy me a coffee']];
+    // label: 단독으로 보일 때 (설정·알림), short: "후원:" 뒤에 늘어놓을 때 (팝업)
+    return list.filter(([k]) => L[k]).map(([key, label, short]) => ({ key, label, short, url: L[key] }));
   };
 
   // 평가를 물어도 되는 상태인가: 닫기(done)·미루기(snoozeUntil)를 존중하고, 한 번 물은 뒤 30일(askedAt)은 쉰다.
@@ -311,6 +324,20 @@
   UXK.reviewMomentDue = function (fb, kind, value, now = Date.now()) {
     const need = UXK.REVIEW_MOMENTS[kind];
     return !!need && value >= need && reviewAllowed(fb, now);
+  };
+
+
+  // 새 소식(업데이트 편지): 큰 업데이트마다 이 값을 바꾸면, 충분히 써 본 사람에게 강의를 다 본 뒤 한 번 알린다 (비우면 알리지 않음)
+  UXK.NEWS_VERSION = '2.2';
+  // 알려도 되는가: 이 버전을 아직 안 봤고(newsSeen), 끄지 않았고(newsNever), 처음 쓴 지 28일·누적 3시간 이상, 평가 요청과 14일 안에 겹치지 않을 때
+  UXK.newsDue = function (stats, fb, now = Date.now()) {
+    const f = fb || {};
+    if (!UXK.NEWS_VERSION || f.newsNever || f.newsSeen === UXK.NEWS_VERSION || (f.askedAt || 0) > now - 14 * 864e5) return false;
+    const days = Object.entries((stats && stats.days) || {}).filter(([k, d]) => /^\d{4}-\d{2}-\d{2}$/.test(k) && d && d.sec > 0);
+    if (!days.length) return false;
+    const first = days.map(([k]) => k).sort()[0];
+    const total = days.reduce((a, [, d]) => a + d.sec, 0);
+    return total >= 3 * 3600 && new Date(first + 'T00:00:00').getTime() <= now - 28 * 864e5;
   };
 
   UXK.fmtClock = function (sec) {

@@ -183,7 +183,8 @@
   };
   const icon = (name, filled = false) => `<svg class="uxk-svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
 
-  // 만족한 순간에 한 번 평가를 부탁하는 알림 (UXK.reviewMomentDue가 때를 정한다). value가 없으면 kind별 횟수를 세어서 쓴다
+  // 만족한 순간에 한 번 평가를 부탁하는 알림 (UXK.reviewMomentDue가 때를 정한다). value가 없으면 kind별 횟수를 세어서 쓴다.
+  // 후원은 섞지 않는다: 평가 요청은 성장(설치)을 위한 것이고, 후원은 업데이트 편지(새 소식 페이지)에서만 부탁한다
   async function askReview(kind, value) {
     const save = (patch) => UXK.local.update(UXK.KEYS.feedback, (o) => ({ ...(o || {}), ...patch }), {});
     try {
@@ -200,7 +201,6 @@
           { label: 'Leave a review', onClick: () => { window.open(UXK.LINKS.reviews, '_blank', 'noopener'); save({ done: true }); } },
           { label: 'Maybe later', onClick: () => save({ snoozeUntil: Date.now() + 30 * 864e5 }) },
           { label: "Don't ask again", onClick: () => save({ done: true }) },
-          ...(UXK.LINKS.support ? [{ label: 'Buy me a coffee', onClick: () => window.open(UXK.LINKS.support, '_blank', 'noopener') }] : []),
         ],
       });
       return true;

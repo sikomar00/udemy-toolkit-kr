@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toolkit for Udemy – What's new</title>
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<div class="news-wrap">
+  <header class="top"><h1 data-no-i18n><span class="hl">Toolkit</span> for Udemy</h1><span class="muted" id="ver"></span></header>
+  <main>
+    <section class="card" id="new">
+      <h2>What's new</h2>
+      <ul class="news-list">
+        <li><b>Update notes</b><span>After a big update you'll see a short note like this one, once, right after you finish a lecture. Never while you're watching.</span></li>
+        <li><b>Support links in one place</b><span>The ⋯ menu below the video, the toolbar popup and the settings page all lead here.</span><span id="kr-note" hidden>In the Korean interface you can also use KakaoPay or Toss.</span></li>
+      </ul>
+      <p class="muted">Recent updates: the study-notebook design for the popup, settings, My Course Tools and the toolbar; the Korean interface; keyboard and screen reader support.</p>
+    </section>
+    <section class="card" id="letter">
+      <h2>A note from the developer</h2>
+      <p>Hi! I'm the person who builds Toolkit for Udemy, on my own, in my spare time.</p>
+      <p>It has no ads, no tracking and no server. Your notes and study records never leave this browser, which also means the only thing that keeps this tool going is support from the people who use it.</p>
+      <p>If it has made your studying a little easier, a coffee ($3–5) helps keep it free for the next learner too.</p>
+      <div class="row" id="support-btns"></div>
+      <figure class="qr" id="toss-qr" hidden>
+        <img id="toss-qr-img" alt="Toss transfer QR code" width="150" height="150">
+        <figcaption><b>Toss</b><span>Scan with the Toss app on your phone.</span></figcaption>
+      </figure>
+      <p class="muted">Every feature stays free whether or not you donate.</p>
+    </section>
+  </main>
+  <p class="about"><button id="news-never">Don't show update notes in the player</button> <span class="muted" id="news-never-done" role="status"></span></p>
+</div>
+<script src="../lib/common.js"></script>
+<script src="../lib/i18n.js"></script>
+<script src="../lib/ko.js"></script>
+<script src="news.js"></script>
+</body>
+</html>
