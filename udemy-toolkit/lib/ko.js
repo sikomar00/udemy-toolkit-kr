@@ -124,7 +124,7 @@
     ' / goal {0} min': ' / 목표 {0}분', '{0}-day streak · last 7 days {1}': '{0}일 연속 · 최근 7일 {1}', ' (est.)': ' (추정)',
     'Cannot check this tab. Make sure it is a Udemy lecture, My Learning or search page (www.udemy.com); if you just updated the extension, reload the tab and try again.': '이 탭은 점검할 수 없습니다. Udemy 강의, 내 학습, 검색 페이지(www.udemy.com)인지 확인하고, 확장 프로그램을 방금 업데이트했다면 탭을 새로고침한 뒤 다시 시도하세요.',
     'Open a Udemy tab, then open this popup and press the button.': 'Udemy 탭을 연 다음 이 팝업을 열고 버튼을 누르세요.',
-    'If anything shows ✗, press "Copy Result" and paste it to the developer. It includes clues for a fix.': '✗가 보이면 "결과 복사"를 누르고 개발자에게 붙여넣어 주세요. 고치는 데 필요한 단서가 들어 있습니다.',
+    'If anything shows ✗, press "Send to developer". The result is copied, so paste it into the form. It includes clues for a fix.': '✗가 보이면 "개발자에게 보내기"를 눌러 주세요. 결과가 복사되니 열리는 설문지에 붙여 넣으면 됩니다. 고치는 데 필요한 단서가 들어 있습니다.',
     'All required items were found. Re-check the – items with the curriculum, a menu or search results open.': '필수 항목을 모두 찾았습니다. – 표시 항목은 목차·메뉴·검색 결과를 연 상태에서 다시 확인하세요.',
 
     // ---- 설정 페이지 ----
@@ -195,6 +195,10 @@
     "Don't show update notes in the player": '강의 화면에서 새 소식 알림 끄기', 'Update notes are off. You can still open this page from the ⋯ menu.': '새 소식 알림을 껐습니다. 이 페이지는 ⋯ 메뉴에서 언제든 열 수 있어요.',
     "Toolkit for Udemy – What's new": 'Toolkit for Udemy – 새 소식',
     'Toss': '토스', 'KakaoPay': '카카오페이', 'card (Buy Me a Coffee)': '해외 카드 (Buy Me a Coffee)', 'Support:': '후원:',
+    'Suggest a feature or report a problem': '기능 제안·문제 제보', 'GitHub Issues': 'GitHub Issues', 'Send feedback': '의견 보내기', 'Send to developer': '개발자에게 보내기',
+    'The result is copied. Paste it into the form that just opened.': '결과를 복사했어요. 방금 열린 설문지에 붙여 넣어 주세요.', 'Could not copy the result. Press "Copy Result" and try again.': '결과를 복사하지 못했어요. "결과 복사"를 누른 뒤 다시 시도해 주세요.',
+    'Send feedback without a GitHub account': 'GitHub 계정 없이 의견 보내기', 'Suggest a feature or report a problem from the ⋯ menu, the toolbar popup or the settings page. "Check Page Structure" can now send its result to the developer too.': '⋯ 메뉴, 툴바 팝업, 설정 페이지에서 기능 제안이나 문제 제보를 보낼 수 있어요. "화면 구조 점검" 결과도 개발자에게 바로 보낼 수 있습니다.',
+    'Is there a feature you wish it had?': '있었으면 하는 기능이 있나요?', 'Tell me here': '여기에 알려 주세요',
     'Rate on the Chrome Web Store': 'Chrome 웹 스토어에서 평가하기', 'Report a problem or suggest a feature': '문제 제보·기능 제안', 'Source code on GitHub': 'GitHub 소스 코드',
   });
   // 값을 넣어 쓰는 틀 전용 (자세한 뜻은 lib/i18n.js의 add)

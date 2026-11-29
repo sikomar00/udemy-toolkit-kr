@@ -9,8 +9,9 @@
   let S = await UXK.getSettings();
   UXK.i18n.initPage(S);
   // 아래쪽 링크: 주소가 정해진 것만 보인다 (후원 주소가 비어 있으면 후원 링크는 빠진다)
-  const ABOUT = [['reviews', 'Rate on the Chrome Web Store'], ['issues', 'Report a problem or suggest a feature'], ['source', 'Source code on GitHub']]
-    .filter(([k]) => UXK.LINKS[k]).map(([key, label]) => ({ key, label, url: UXK.LINKS[key] }))
+  // 의견 보내기는 로그인 없이 쓰는 설문지로, GitHub Issues는 GitHub를 쓰는 사람용으로 따로 둔다
+  const ABOUT = [['reviews', 'Rate on the Chrome Web Store'], ['feedback', 'Suggest a feature or report a problem'], ['issues', 'GitHub Issues'], ['source', 'Source code on GitHub']]
+    .filter(([k]) => UXK.LINKS[k]).map(([key, label]) => ({ key, label, url: key === 'feedback' ? UXK.feedbackUrl() : UXK.LINKS[key] }))
     .concat(UXK.supportLinks()); // 후원 링크는 화면 언어에 맞춰 (한국어면 토스·카카오페이·해외 카드)
   ABOUT.forEach(({ key, label, url }, i) => {
     if (i) $('#about-links').append(' · ');
