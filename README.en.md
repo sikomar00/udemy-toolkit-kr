@@ -89,6 +89,7 @@ The **My Course Tools** button at the bottom right opens a panel for working wit
 |---|---|
 | Study stats | Records only the time the video is actually playing (with the tab visible, or in PiP). Daily goal, goal streak, a 14-day chart, time by course for the last 7 days, and CSV export. |
 | Toolbar popup | Today's study time, goal and streak; the speed and time left of the current lecture tab; quick switches (Dual subtitles, Hide owned courses, Toolbar below video, Dark mode); shortcuts to Open My Learning / Settings / Saved Sentences / Study Stats. |
+| What's new | After a big update, people who have used the extension for a while (28+ days, 3+ hours in total) get one note per version, right after they finish a lecture (never while watching). The What's new page shows the changes, a short note from the developer and support links, and you can open it any time from ⋯ → Support the developer. The note can be turned off, and every feature stays free whether or not you donate. |
 | Check Page Structure | Checks whether a Udemy page change broke a feature. It shows what it found (✓) and could not find (✗), how dual subtitles are placed, and the structure around the video, and you can copy it with **Copy Result**. |
 | Settings | Options for speed, dual subtitles, the toolbar, My Learning, search and study stats, plus remapping hotkeys (a warning is shown if a key clashes with Udemy's own). Keys are matched by position, so they also work with a non-Latin input method on. |
 | Backup and reset | Export and import settings, notes, saved sentences, tags, study queue, presets, study stats and per-course speeds as JSON. Clear the course-list cache, or reset settings to defaults. |
@@ -144,7 +145,7 @@ To update, overwrite the files in the same folder and click the reload icon on `
 cd tests
 npm install
 npx playwright install chromium
-npm test            # 84 unit tests + 175 integration tests (149 English + 26 Korean)
+npm test            # 92 unit tests + 188 integration tests (159 English + 29 Korean)
 npm run shots       # screenshots of the mock pages → tests/shots/
 ```
 
