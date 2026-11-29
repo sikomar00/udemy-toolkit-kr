@@ -60,11 +60,11 @@ zip을 열었을 때 맨 위에 `manifest.json`이 바로 보여야 합니다(�
 
 ## 3. 개인정보처리방침 공개 주소 만들기
 
-대시보드는 **공개된 웹 주소**를 요구합니다. 가장 쉬운 방법 두 가지입니다.
+대시보드는 **로그인하지 않은 사람도 열 수 있는 공개 웹 주소**를 요구합니다. 이 저장소는 GitHub Pages(`main` 브랜치의 `docs` 폴더)로 방침을 공개합니다.
 
-- **방법 A. GitHub 파일 주소 쓰기(가장 간단):** `docs/privacy-policy.md`가 `main`에 병합된 뒤 아래 주소를 씁니다.
-  `https://github.com/sikomar00/udemy-toolkit-kr/blob/main/docs/privacy-policy.md`
-- **방법 B. GitHub Pages:** 저장소 Settings → Pages에서 `main` / `docs` 폴더를 켜면 `https://sikomar00.github.io/udemy-toolkit-kr/privacy-policy` 같은 주소가 생깁니다. (공개 설정을 바꾸는 작업이니 직접 하세요.)
+- **쓸 주소:** `https://sikomar00.github.io/udemy-toolkit-kr/privacy-policy`
+- `docs/privacy-policy.md`를 고쳐 `main`에 병합하면 1~2분 뒤 이 주소에도 반영됩니다.
+- **GitHub 파일 보기 주소(`github.com/…/blob/main/docs/privacy-policy.md`)는 쓰지 마세요.** 2026-11-29에 확인해 보니 로그인하지 않은 방문자에게 503 오류("Unicorn!")를 돌려줬고, 그래서 대시보드에서 "개인정보처리방침 링크에 연결할 수 없습니다"라는 경고가 떴습니다.
 
 2026년부터 Chrome 웹 스토어는 **Limited Use 준수 문구**가 확장 소유의 웹사이트에 있어야 한다고 요구합니다. 이 방침 문서의 "Chrome Web Store User Data Policy and Limited Use" 절이 그 문구입니다. 저장소 첫 화면(README)에서 이 문서로 가는 링크를 두면 더 안전합니다.
 
