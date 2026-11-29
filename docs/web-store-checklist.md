@@ -3,7 +3,7 @@
 순서대로 따라 하려면 [web-store-tutorial.md](web-store-tutorial.md)를 보세요. 이 문서는 준비 상태와 위험 요약입니다.
 
 업로드 파일: `dist/udemy-toolkit-2.0.0.zip` (`udemy-toolkit/` 안의 실행 파일만 담음. DESIGN.md·README.md·테스트는 제외, git에는 올라가지 않음).
-다시 만들 때는 `udemy-toolkit/manifest.json`의 `version`을 올린 뒤 같은 방식으로 압축한다.
+다시 만들 때는 `udemy-toolkit/manifest.json`의 `version`과 `lib/common.js`의 `UXK.VERSION`을 함께 올린 뒤, [web-store-tutorial.md](web-store-tutorial.md)의 "zip 다시 만들기" 명령으로 압축한다(`images/` 폴더 포함).
 
 ## 먼저 정할 것 (사용자 결정)
 | 항목 | 상태 | 메모 |
@@ -12,7 +12,7 @@
 | 확장 이름 | 변경함 | "Toolkit for Udemy"로 바꿨다(manifest, 팝업, 설정 화면). 영어 설명 첫 줄에 "Unofficial … not affiliated with Udemy"를 넣었다([web-store-listing-en.md](web-store-listing-en.md)) |
 | 아이콘 | **위험** | 사용자가 고른 그림(브라우저 창 + Udemy 로고와 닮은 "U" 글자 + 렌치)으로 만들었다. **Udemy 로고와 닮아서 상표 침해·사칭으로 반려될 수 있다.** 반려되면 로고를 닮은 "U"와 모자 모양을 빼고 재생 버튼+렌치처럼 독자 디자인으로 바꾼다 |
 | 화면 언어 | 영어 + 한국어 | 도구 막대·팝업·설정·알림이 영어와 한국어(기본은 브라우저 언어, 설정 → 일반 → 언어). 확장 이름·설명은 `_locales`로 두 언어 제공. 스토어 목록 설명은 영어 문구([web-store-listing-en.md](web-store-listing-en.md))를 쓴다 |
-| 개인정보처리방침 URL | 필요 | 아래 "개인정보 응답" 내용을 공개 페이지(예: GitHub Pages나 저장소의 문서 링크)에 올려 URL을 넣는다 |
+| 개인정보처리방침 URL | 완료 | `https://sikomar00.github.io/udemy-toolkit-kr/privacy-policy` (GitHub Pages, `docs/privacy-policy.md`). GitHub 파일 보기(blob) 주소는 로그인하지 않으면 열리지 않을 수 있어 쓰지 않는다 |
 | 스크린샷 | 필요 | 1280×800 또는 640×400, 1~5장. `npm run shots`의 그림은 모의 화면이라 **실제 Udemy 화면 캡처**를 권장 (강의 영상·계정 정보가 나오지 않게 주의) |
 | 소형 타일 | 필요 | 440×280 이미지 1장 (홍보 이미지는 선택) |
 | 목록 언어 | 선택 | 설명 문구는 한국어 위주. 해외 사용자도 받으려면 영어 설명을 함께 올린다 |
