@@ -86,8 +86,25 @@
       act(`Turn ${P.S.player.theater ? 'off' : 'on'} wide view`, () => P.run('theater')),
       act('Shortcut help', showHelp),
       act('Open settings (saved sentences · study stats)', () => UXK.bg({ type: 'openOptions' })),
+      ...(UXK.supportLinks().length ? [act('Support the developer', () => UXK.bg({ type: 'openNews', hash: 'letter' }))] : []),
     );
     UXK.ui.modal({ title: 'Toolkit for Udemy', body: wrap, width: 380, buttons: [{ label: 'Close', value: true }], onOpen: (c, finish) => { close = () => finish(true); } });
+  }
+  // 새 소식 알림: 큰 업데이트 뒤 충분히 써 본 사람에게, 강의를 끝까지 본 순간 버전마다 한 번 (UXK.newsDue). 보는 도중에는 띄우지 않는다
+  async function onLectureEnded() {
+    try {
+      const [st, fb] = await Promise.all([UXK.local.get(UXK.KEYS.stats, { days: {} }), UXK.local.get(UXK.KEYS.feedback, {})]);
+      if (!UXK.newsDue(st, fb)) return;
+      await UXK.local.update(UXK.KEYS.feedback, (o) => ({ ...(o || {}), newsSeen: UXK.NEWS_VERSION }), {}); // 누르든 무시하든 이 버전은 다시 알리지 않는다
+      UXK.ui.toast("Toolkit for Udemy has been updated. See what's new and a short note from the developer.", {
+        id: 'uxk-news', timeout: 20000, actions: [
+          { label: "See what's new", onClick: () => UXK.bg({ type: 'openNews' }) },
+          { label: "Don't show update notes", onClick: () => UXK.local.update(UXK.KEYS.feedback, (o) => ({ ...(o || {}), newsNever: true }), {}) },
+        ],
+      });
+    } catch (e) {
+      if (UXK.log) UXK.log('news note skipped', e && e.message);
+    }
   }
   const ACTION_LABELS = UXK.ACTION_LABELS;
   function showHelp() {
@@ -139,5 +156,5 @@
     },
   };
 
-  Object.assign(P, { togglePip, screenshot, openMoreMenu, showHelp, tracker });
+  Object.assign(P, { togglePip, screenshot, openMoreMenu, showHelp, tracker, onLectureEnded });
 })();

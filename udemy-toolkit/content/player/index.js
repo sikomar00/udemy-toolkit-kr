@@ -96,6 +96,7 @@
     v.addEventListener('timeupdate', P.tick, o);
     v.addEventListener('seeked', () => { P.subs.idx = -1; if (P.subsBox) P.subsBox.dataset.i = ''; P.tick(); }, o);
     v.addEventListener('play', P.startRaf, o);
+    v.addEventListener('ended', () => P.onLectureEnded(), o); // 강의 한 편을 끝까지 본 때: 새 소식 알림을 띄워도 되는 유일한 순간
     P.applySpeedSoon();
     if (!v.paused) P.startRaf(); // 이미 재생 중인 영상에 붙으면 play 이벤트가 오지 않으므로 직접 시작
     P.deepLinkSeek();

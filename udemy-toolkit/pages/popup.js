@@ -40,6 +40,16 @@
   $('#review-later').onclick = () => closeReview({ snoozeUntil: Date.now() + 30 * 864e5 });
   $('#review-never').onclick = () => closeReview({ done: true });
 
+  // 맨 아래 작은 후원 링크: 늘 보이되 조용히 (한국어 화면이면 토스·카카오페이·해외 카드 순)
+  const sup = UXK.supportLinks();
+  if (sup.length) {
+    $('#support').hidden = false;
+    sup.forEach((l, i) => {
+      if (i) $('#support-links').append(' · ');
+      $('#support-links').append(UXK.el('a', { href: l.url, target: '_blank', rel: 'noopener', 'data-link': l.key, text: l.short }));
+    });
+  }
+
   // 현재 탭이 Udemy 강의라면 제어
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   const isLearn = tab && /^https:\/\/([a-z0-9-]+\.)*udemy\.com\/course\/[^/]+\/learn\//.test(tab.url || '');

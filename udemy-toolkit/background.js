@@ -105,6 +105,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       .catch((e) => sendResponse({ ok: false, error: String(e.message || e) }));
     return true;
   }
+  if (msg.type === 'openNews') { // 새 소식 페이지 (업데이트 편지·후원). hash는 페이지 안 위치 (#letter)
+    chrome.tabs.create({ url: chrome.runtime.getURL('pages/news.html' + (msg.hash ? '#' + String(msg.hash).replace(/[^a-z]/gi, '') : '')) });
+    sendResponse({ ok: true });
+    return;
+  }
   if (msg.type === 'openOptions') {
     if (msg.hash) chrome.tabs.create({ url: chrome.runtime.getURL('pages/options.html#' + String(msg.hash).replace(/[^a-z]/gi, '')) });
     else chrome.runtime.openOptionsPage();
