@@ -25,11 +25,21 @@ New-Item -ItemType Directory -Force dist | Out-Null
 $v = (Get-Content udemy-toolkit\manifest.json -Raw | ConvertFrom-Json).version
 Remove-Item "dist\udemy-toolkit-$v.zip" -ErrorAction SilentlyContinue
 Push-Location udemy-toolkit
-Compress-Archive -Path manifest.json, background.js, content, icons, lib, pages, _locales -DestinationPath "..\dist\udemy-toolkit-$v.zip"
+Compress-Archive -Path manifest.json, background.js, content, icons, images, lib, pages, _locales -DestinationPath "..\dist\udemy-toolkit-$v.zip"
 Pop-Location
 ```
 
+macOS·Linux (터미널, 프로젝트 폴더에서)
+
+```bash
+mkdir -p dist
+v=$(python3 -c "import json;print(json.load(open('udemy-toolkit/manifest.json'))['version'])")
+rm -f "dist/udemy-toolkit-$v.zip"
+(cd udemy-toolkit && zip -qr -X "../dist/udemy-toolkit-$v.zip" manifest.json background.js content icons images lib pages _locales -x "*.DS_Store")
+```
+
 zip을 열었을 때 맨 위에 `manifest.json`이 바로 보여야 합니다(폴더 하나로 감싸지 않기).
+`udemy-toolkit/` 바로 아래에 폴더를 새로 만들면(예: 2.2.0의 `images/`) 위 두 명령의 목록에도 꼭 넣으세요. 빠지면 그 파일 없이 올라갑니다.
 
 ## 1. 개발자 계정 만들기
 

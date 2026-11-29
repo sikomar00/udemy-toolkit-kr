@@ -3,7 +3,7 @@
 순서대로 따라 하려면 [web-store-tutorial.md](web-store-tutorial.md)를 보세요. 이 문서는 준비 상태와 위험 요약입니다.
 
 업로드 파일: `dist/udemy-toolkit-2.0.0.zip` (`udemy-toolkit/` 안의 실행 파일만 담음. DESIGN.md·README.md·테스트는 제외, git에는 올라가지 않음).
-다시 만들 때는 `udemy-toolkit/manifest.json`의 `version`을 올린 뒤 같은 방식으로 압축한다.
+다시 만들 때는 `udemy-toolkit/manifest.json`의 `version`과 `lib/common.js`의 `UXK.VERSION`을 함께 올린 뒤, [web-store-tutorial.md](web-store-tutorial.md)의 "zip 다시 만들기" 명령으로 압축한다(`images/` 폴더 포함).
 
 ## 먼저 정할 것 (사용자 결정)
 | 항목 | 상태 | 메모 |
