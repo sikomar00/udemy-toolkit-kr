@@ -252,6 +252,23 @@ for (const [label, dir, files] of SPLITS) {
     check('후원 링크 목록: 영어는 BMC만, 한국어는 토스·카카오페이·BMC 순, 빈 주소는 빠짐', en === 'support' && ko === 'toss,kakaopay,support' && koNoKr === 'support' && none === 0, `${en} / ${ko} / ${koNoKr} / ${none}`);
   }
   {
+    // 의견 보내기 주소: 설문지가 없으면 GitHub Issues, 칸 ID가 있으면 버전·언어·종류를 미리 채움
+    const keepL = { ...U.LINKS }, keepF = { ...U.FEEDBACK_FIELDS }, keepK = { ...U.FEEDBACK_KINDS };
+    U.LINKS.feedback = '';
+    const noForm = U.feedbackUrl('bug');
+    U.LINKS.feedback = 'https://docs.google.com/forms/d/e/X/viewform';
+    Object.assign(U.FEEDBACK_FIELDS, { version: '', lang: '', kind: '' });
+    const plain = U.feedbackUrl('bug');
+    Object.assign(U.FEEDBACK_FIELDS, { version: 'entry.1', lang: 'entry.2', kind: 'entry.3' });
+    Object.assign(U.FEEDBACK_KINDS, { idea: 'Idea', bug: '문제 제보 (Bug)' });
+    const pre = new URL(U.feedbackUrl('bug')), none = new URL(U.feedbackUrl());
+    Object.assign(U.LINKS, keepL); Object.assign(U.FEEDBACK_FIELDS, keepF); Object.assign(U.FEEDBACK_KINDS, keepK);
+    check('의견 보내기: 설문지가 없으면 GitHub Issues로', noForm === U.LINKS.issues, noForm);
+    check('의견 보내기: 칸 ID가 없으면 설문지 주소 그대로', plain === 'https://docs.google.com/forms/d/e/X/viewform', plain);
+    check('의견 보내기: 칸 ID가 있으면 버전·언어·종류를 미리 채움 (종류는 고른 경우만)', pre.searchParams.get('usp') === 'pp_url' && pre.searchParams.get('entry.1') === U.VERSION && pre.searchParams.get('entry.2') === 'en' && pre.searchParams.get('entry.3') === '문제 제보 (Bug)' && !none.searchParams.has('entry.3'), pre.search);
+    check('의견 보내기: 설문지 주소는 Google 설문지 (비우면 숨김)', U.LINKS.feedback === '' || /^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform$/.test(U.LINKS.feedback), U.LINKS.feedback);
+  }
+  {
     // 새 소식 알림: 처음 쓴 지 28일·누적 3시간 이상, 버전마다 한 번, 끄면 안 함, 평가 요청과 14일 안에 겹치지 않음
     const D = 864e5, T = Date.UTC(2026, 10, 29, 12);
     const day = (ago) => new Date(T - ago * D).toISOString().slice(0, 10);

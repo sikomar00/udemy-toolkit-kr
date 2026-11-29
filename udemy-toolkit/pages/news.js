@@ -14,6 +14,9 @@
   if (qr) { $('#toss-qr-img').src = chrome.runtime.getURL(UXK.LINKS.tossQr); $('#toss-qr').hidden = false; }
   $('#kr-note').hidden = !(qr && links.some((l) => l.key === 'kakaopay')); // 카카오페이·토스가 다 있을 때만 안내
 
+  // 편지 끝: 바라는 기능을 묻는다 (의견 설문지)
+  if (UXK.LINKS.feedback) { $('#idea-link').href = UXK.feedbackUrl('idea'); $('#ask-idea').hidden = false; }
+
   // 강의 화면의 새 소식 알림 끄기 (이 페이지와 ⋯ 메뉴의 링크는 그대로)
   const never = $('#news-never'), done = $('#news-never-done');
   const showOff = () => { never.disabled = true; done.textContent = UXK.t('Update notes are off. You can still open this page from the ⋯ menu.'); };

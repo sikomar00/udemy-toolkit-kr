@@ -86,6 +86,7 @@
       act(`Turn ${P.S.player.theater ? 'off' : 'on'} wide view`, () => P.run('theater')),
       act('Shortcut help', showHelp),
       act('Open settings (saved sentences · study stats)', () => UXK.bg({ type: 'openOptions' })),
+      act('Suggest a feature or report a problem', () => window.open(UXK.feedbackUrl(), '_blank', 'noopener')),
       ...(UXK.supportLinks().length ? [act('Support the developer', () => UXK.bg({ type: 'openNews', hash: 'letter' }))] : []),
     );
     UXK.ui.modal({ title: 'Toolkit for Udemy', body: wrap, width: 380, buttons: [{ label: 'Close', value: true }], onOpen: (c, finish) => { close = () => finish(true); } });

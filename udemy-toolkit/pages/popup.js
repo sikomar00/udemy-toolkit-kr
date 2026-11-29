@@ -36,9 +36,12 @@
   if (UXK.reviewDue(st, fb)) $('#review').hidden = false;
   const closeReview = async (patch) => { $('#review').hidden = true; await UXK.local.update(UXK.KEYS.feedback, (o) => ({ ...(o || {}), ...patch }), {}); };
   $('#review-go').onclick = () => { chrome.tabs.create({ url: UXK.LINKS.reviews }); closeReview({ done: true }); };
-  $('#review-issue').onclick = () => chrome.tabs.create({ url: UXK.LINKS.issues });
+  $('#review-issue').onclick = () => chrome.tabs.create({ url: UXK.feedbackUrl('bug') }); // 로그인 없이 쓰는 의견 설문지 (없으면 GitHub Issues)
   $('#review-later').onclick = () => closeReview({ snoozeUntil: Date.now() + 30 * 864e5 });
   $('#review-never').onclick = () => closeReview({ done: true });
+
+  // 맨 아래 의견 보내기 링크: GitHub 계정 없이 쓰는 설문지
+  $('#feedback-link').href = UXK.feedbackUrl();
 
   // 맨 아래 작은 후원 링크: 늘 보이되 조용히 (한국어 화면이면 토스·카카오페이·해외 카드 순)
   const sup = UXK.supportLinks();
@@ -78,7 +81,7 @@
     $('#diag-copy').textContent = 'Copy Result';
     let r = null;
     if (isUdemy) { try { r = await chrome.tabs.sendMessage(tab.id, { type: 'diagnose' }); } catch (e) {} }
-    $('#diag-copy').hidden = !(r && r.ok);
+    $('#diag-copy').hidden = $('#diag-send').hidden = !(r && r.ok);
     if (!r || !r.ok) {
       $('#diag-out').textContent = UXK.t(isUdemy ? 'Cannot check this tab. Make sure it is a Udemy lecture, My Learning or search page (www.udemy.com); if you just updated the extension, reload the tab and try again.' : 'Open a Udemy tab, then open this popup and press the button.');
       $('#diag-hint').textContent = '';
@@ -92,11 +95,17 @@
     const body = r.checks.map(line).join('\n') || 'No checks for this page.';
     $('#diag-out').textContent = `${head}\n${body}`;
     $('#diag-hint').textContent = r.checks.some((c) => !c.count && !c.optional)
-      ? 'If anything shows ✗, press "Copy Result" and paste it to the developer. It includes clues for a fix.'
+      ? 'If anything shows ✗, press "Send to developer". The result is copied, so paste it into the form. It includes clues for a fix.'
       : 'All required items were found. Re-check the – items with the curriculum, a menu or search results open.';
     diagFull = [`${head}\n${body}`, 'Selectors:', ...r.checks.map((c) => `${c.name}: ${c.sel}`), '', `data-purpose list: ${r.purposes.join(', ')}`, '', `class prefix list: ${r.classes.join(', ')}`, '', 'Structure around the video:', ...r.layout].join('\n');
   };
   $('#diag-copy').onclick = async () => { $('#diag-copy').textContent = (await UXK.copyText(diagFull)) ? 'Copied' : 'Copy failed'; };
+  // 개발자에게 보내기: 결과를 복사해 두고 의견 설문지(문제 제보)를 연다. 결과는 사용자가 직접 붙여 넣어야 간다
+  $('#diag-send').onclick = async () => {
+    const ok = await UXK.copyText(diagFull);
+    $('#diag-hint').textContent = UXK.t(ok ? 'The result is copied. Paste it into the form that just opened.' : 'Could not copy the result. Press "Copy Result" and try again.');
+    chrome.tabs.create({ url: UXK.feedbackUrl('bug') });
+  };
 
   const openUdemy = (path) => chrome.tabs.create({ url: 'https://www.udemy.com' + path });
   $('#open-lib').onclick = () => openUdemy('/home/my-courses/learning/');

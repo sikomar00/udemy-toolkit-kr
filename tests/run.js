@@ -11,6 +11,7 @@ const TEST_LANG = process.env.UXK_TEST_LANG || 'en-US';
 // 국내 송금 후원 주소(비어 있으면 숨김)는 lib/common.js의 UXK.LINKS 값을 그대로 따른다
 const LINK_SRC = fs.readFileSync(path.join(EXT, 'lib/common.js'), 'utf8');
 const TOSS_QR = (/\btossQr: '([^']*)'/.exec(LINK_SRC) || [])[1] || '';
+const FORM = (/\bfeedback: '(https:[^']*)'/.exec(LINK_SRC) || [])[1] || ''; // UXK.LINKS.feedback (저장소 키 KEYS.feedback과 헷갈리지 않게 https만)
 const TOSS = (/\btoss: '([^']*)'/.exec(LINK_SRC) || [])[1] || '', KAKAOPAY = (/\bkakaopay: '([^']*)'/.exec(LINK_SRC) || [])[1] || '';
 const results = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
@@ -438,8 +439,8 @@ async function playerTests(page, mock, sw) {
   await page.click('.uxk-toast-btn:text("See what\'s new")');
   const newsPage = await newsPagePromise.catch(() => null);
   if (newsPage) await newsPage.waitForSelector('#support-btns a', { timeout: 5000 }).catch(() => {});
-  const newsInfo = newsPage ? await newsPage.evaluate(() => ({ url: location.pathname, h: [...document.querySelectorAll('h2')].map((n) => n.textContent), links: [...document.querySelectorAll('#support-btns a')].map((a) => a.href), qrHidden: document.getElementById('toss-qr').hidden })) : null;
-  check('새 소식: 누르면 새 소식 페이지 (바뀐 점·개발자 편지·후원 링크, 영어 화면엔 토스 QR 없음)', newsInfo && newsInfo.url.endsWith('/pages/news.html') && newsInfo.h.join('|') === "What's new|A note from the developer" && newsInfo.links.join() === 'https://buymeacoffee.com/ys_doing1' && newsInfo.qrHidden, JSON.stringify(newsInfo));
+  const newsInfo = newsPage ? await newsPage.evaluate(() => ({ url: location.pathname, h: [...document.querySelectorAll('h2')].map((n) => n.textContent), links: [...document.querySelectorAll('#support-btns a')].map((a) => a.href), qrHidden: document.getElementById('toss-qr').hidden, idea: document.getElementById('ask-idea').hidden ? '' : document.getElementById('idea-link').href })) : null;
+  check('새 소식: 누르면 새 소식 페이지 (바뀐 점·개발자 편지·후원 링크·바라는 기능 묻기, 영어 화면엔 토스 QR 없음)', newsInfo && newsInfo.url.endsWith('/pages/news.html') && newsInfo.h.join('|') === "What's new|A note from the developer" && newsInfo.links.join() === 'https://buymeacoffee.com/ys_doing1' && newsInfo.qrHidden && (!FORM || newsInfo.idea.startsWith(FORM)), JSON.stringify(newsInfo));
   if (newsPage) {
     for (const scheme of ['light', 'dark']) {
       await newsPage.emulateMedia({ colorScheme: scheme });
@@ -527,7 +528,7 @@ async function playerTests(page, mock, sw) {
 
   // 메모 드로어
   await page.click('.uxk-toolbar button[aria-label="More"]', { force: true });
-  check('⋯ 메뉴에 "개발자 응원하기" (새 소식 페이지의 편지로)', await page.$$eval('.uxk-modal .uxk-menu-item', (n) => n.some((b) => b.textContent === 'Support the developer')));
+  check('⋯ 메뉴에 "기능 제안·문제 제보"와 "개발자 응원하기"', await page.$$eval('.uxk-modal .uxk-menu-item', (n) => ['Suggest a feature or report a problem', 'Support the developer'].every((t) => n.some((b) => b.textContent === t))));
   await page.click('.uxk-modal button:text("View / export my notes")');
   await page.waitForSelector('.uxk-drawer.uxk-open .uxk-note');
   check('메모 드로어에 메모 표시', (await page.$eval('.uxk-drawer .uxk-note-x', (n) => n.textContent)).includes('리스트 컴프리헨션'));
@@ -650,7 +651,9 @@ async function optionsTests(context, sw, extId) {
   await pop.emulateMedia({ colorScheme: null });
   await opt.emulateMedia({ colorScheme: null });
   await pop.click('#diag');
-  check('팝업: Udemy 탭이 아니면 점검 안내', (await pop.$eval('#diag-out', (n) => n.textContent)).includes('Udemy tab'));
+  check('팝업: Udemy 탭이 아니면 점검 안내 (복사·보내기 단추는 숨김)', (await pop.$eval('#diag-out', (n) => n.textContent)).includes('Udemy tab') && await pop.$eval('#diag-send', (n) => n.hidden) && await pop.$eval('#diag-copy', (n) => n.hidden));
+  const fbLink = await pop.$eval('#feedback-link', (n) => ({ href: n.href, text: n.textContent, target: n.target }));
+  check('팝업 아래 "의견 보내기" 링크 (로그인 없이 쓰는 설문지, 새 탭)', fbLink.href.startsWith(FORM) && /Send feedback/.test(fbLink.text) && fbLink.target === '_blank', JSON.stringify(fbLink));
 
   // 평가 요청 카드: 많이 쓴 사람에게만, 닫기·미루기 존중, 링크는 웹 스토어 평가·GitHub Issues
   check('평가 요청: 처음에는 카드가 숨겨져 있음', await pop.$eval('#review', (n) => n.hidden));
@@ -671,7 +674,7 @@ async function optionsTests(context, sw, extId) {
   await pop.emulateMedia({ colorScheme: null });
   await stubTabs();
   await pop.click('#review-issue');
-  check('평가 요청: "문제 제보"는 GitHub Issues를 열고 카드는 그대로', (await opened()).join() === 'https://github.com/sikomar00/udemy-toolkit-kr/issues' && !(await pop.$eval('#review', (n) => n.hidden)) && await fbOf().then((f) => !(f && (f.done || f.snoozeUntil))), (await opened()).join());
+  check('평가 요청: "문제 제보"는 로그인 없이 쓰는 의견 설문지를 열고 카드는 그대로', (await opened()).length === 1 && (await opened())[0].startsWith(FORM || 'https://github.com/sikomar00/udemy-toolkit-kr/issues') && !(await pop.$eval('#review', (n) => n.hidden)) && await fbOf().then((f) => !(f && (f.done || f.snoozeUntil))), (await opened()).join());
   await pop.click('#review-later');
   const later = await fbOf();
   await pop.reload();
@@ -694,7 +697,7 @@ async function optionsTests(context, sw, extId) {
   check('평가 요청: "다시 묻지 않기"는 영구히 숨김', (await fbOf()).done === true && (await pop.$eval('#review', (n) => n.hidden)));
   await sw.evaluate(async () => { const st = (await chrome.storage.local.get('uxk_stats')).uxk_stats || { days: {} }; for (let i = 1; i <= 4; i++) delete st.days['seed-' + i]; await chrome.storage.local.set({ uxk_stats: st }); await chrome.storage.local.remove('uxk_feedback'); });
   const aboutLinks = await opt.$$eval('.about a', (n) => n.map((a) => a.href));
-  check('설정 페이지 아래에 평가·제보·소스·후원 링크', aboutLinks.length === 4 && aboutLinks[0].endsWith('/ckeooonobjmkdpdhijpphdhpploabmbl/reviews') && aboutLinks[1].endsWith('/issues') && aboutLinks[2] === 'https://github.com/sikomar00/udemy-toolkit-kr' && aboutLinks[3] === 'https://buymeacoffee.com/ys_doing1', aboutLinks.join(' '));
+  check('설정 페이지 아래에 평가·의견 설문지·GitHub Issues·소스·후원 링크', aboutLinks.length === 5 && aboutLinks[0].endsWith('/ckeooonobjmkdpdhijpphdhpploabmbl/reviews') && aboutLinks[1].startsWith(FORM) && aboutLinks[2].endsWith('/issues') && aboutLinks[3] === 'https://github.com/sikomar00/udemy-toolkit-kr' && aboutLinks[4] === 'https://buymeacoffee.com/ys_doing1', aboutLinks.join(' '));
   const errs = [];
   opt.on('pageerror', (e) => errs.push(e.message));
   await opt.reload();

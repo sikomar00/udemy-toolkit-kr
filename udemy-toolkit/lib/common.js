@@ -292,9 +292,24 @@
     issues: 'https://github.com/sikomar00/udemy-toolkit-kr/issues',
     source: 'https://github.com/sikomar00/udemy-toolkit-kr',
     support: 'https://buymeacoffee.com/ys_doing1', // Buy Me a Coffee(해외 카드). 비워 두면 이 후원 링크는 어디에도 보이지 않는다
+    feedback: 'https://docs.google.com/forms/d/e/1FAIpQLSfrx16YE5i6CpwLH76uRND2oIzkN3p5wi0vqlfeEF-ujHVlLg/viewform', // 의견 보내기 (Google 설문지, 로그인 없이). 비우면 GitHub Issues로 보낸다
     toss: '', // 토스 송금 웹 링크 (있다면). 한국어 화면에서만 보이고, 비워 두면 숨긴다
     tossQr: 'images/toss-qr.png', // 토스 송금 QR (휴대폰 토스 앱으로 찍는다). 한국어 화면의 새 소식 페이지에만 보인다. 비워 두면 숨긴다
     kakaopay: 'https://qr.kakaopay.com/Ej8lqlD4b', // 카카오페이 송금코드 (https://qr.kakaopay.com/...). 한국어 화면에서만 보이고, 비워 두면 숨긴다
+  };
+
+  // 의견 보내기 설문지 칸 ID ('entry.123…'): 값이 있으면 버전·화면 언어·종류를 미리 채운다. 사용자가 보내기 전에 보고 고칠 수 있고, 내용은 '제출'을 눌러야 간다
+  UXK.FEEDBACK_FIELDS = { version: 'entry.69465211', lang: 'entry.514794202', kind: 'entry.1410778015' }; // 확장 버전 · 화면 언어 · 종류
+  UXK.FEEDBACK_KINDS = { idea: '기능 제안 (Feature idea)', bug: '문제 제보 (Bug report)' }; // 설문지 '종류' 질문의 선택지 글자와 똑같이
+  UXK.feedbackUrl = function (kind = '') {
+    const L = UXK.LINKS, F = UXK.FEEDBACK_FIELDS;
+    if (!L.feedback) return L.issues;
+    const p = new URLSearchParams();
+    if (F.version) p.set(F.version, UXK.VERSION);
+    if (F.lang) p.set(F.lang, UXK.i18n ? UXK.i18n.lang() : 'en');
+    if (F.kind && UXK.FEEDBACK_KINDS[kind]) p.set(F.kind, UXK.FEEDBACK_KINDS[kind]);
+    const q = p.toString();
+    return q ? `${L.feedback}?usp=pp_url&${q}` : L.feedback;
   };
 
   // 후원 링크 목록: 한국어 화면이면 국내 송금(토스·카카오페이)을 먼저, 해외 카드(BMC)는 뒤에. 주소가 빈 것은 뺀다

@@ -1,6 +1,6 @@
 # Privacy Policy — Toolkit for Udemy
 
-Effective date: 2026-11-13
+Effective date: 2026-11-29
 
 Toolkit for Udemy ("the extension") is an unofficial, independent Chrome extension. It is not affiliated with, endorsed by, or sponsored by Udemy, Inc. "Udemy" is a trademark of Udemy, Inc.
 
@@ -20,6 +20,7 @@ The short version: **the extension has no server, no account and no analytics. T
 
 - **To Udemy** (`udemy.com`): requests the extension needs to do its job, made from your browser with your own signed-in session. They read your course list, progress, curriculum and captions, and archive or unarchive courses only when you ask for it. These requests go to Udemy, never to the developer.
 - **To Google Translate** (`translate.googleapis.com`): **only if you turn on machine translation** in Settings and allow the permission that Chrome then asks for. In that case the subtitle sentences that need translating are sent to Google Translate. Machine translation is off by default. Google's own privacy policy applies to that request.
+- **To Google Forms** (`docs.google.com`): **only if you open "Send feedback"** (or "Suggest a feature or report a problem", "Send to developer"). The feedback form opens in a new tab, and its link includes the extension version and interface language so they are filled in for you. What you write is sent only when you press Submit on the form, and you can leave out or change any field. Google's own privacy policy applies to the form.
 - Nothing else. The extension does not contact any other server, and it contains no analytics, advertising or tracking code.
 
 ## What the developer does not do
@@ -53,5 +54,6 @@ Questions or requests: please open an issue at <https://github.com/sikomar00/ude
 - 확장 프로그램에는 서버, 계정, 분석 도구가 없고, 개발자는 이용자의 데이터를 받지 않습니다.
 - 내 강의 목록, 메모, 문장, 태그, 학습 기록 등은 이 브라우저에만 저장됩니다. 설정(단축키·옵션)은 Chrome 동기화로 같은 Google 계정의 다른 PC와 공유될 수 있습니다(동기화는 Chrome이 합니다).
 - 네트워크 요청은 Udemy(로그인한 본인 세션으로 목록·자막 읽기, 요청한 경우에만 보관/보관 해제)와, **기계번역을 직접 켠 경우에만** 구글 번역(자막 문장 전송)으로 갑니다. 기본값은 꺼짐입니다.
+- **'의견 보내기'를 직접 누른 경우에만** 구글 설문지가 새 탭으로 열립니다. 설문지 링크에는 확장 버전과 화면 언어가 미리 채워지고, 쓴 내용은 설문지에서 '제출'을 눌러야 전송됩니다.
 - 데이터를 판매하거나 광고·신용 평가 등 목적과 무관하게 쓰지 않으며, 원격 코드를 실행하지 않습니다.
 - 문의: <https://github.com/sikomar00/udemy-toolkit-kr/issues>
