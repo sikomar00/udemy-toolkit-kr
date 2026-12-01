@@ -51,7 +51,7 @@
     wrap.append(mt);
     const exp = el('div', { class: 'uxk-row' }, [
       el('button', { class: 'uxk-btn', text: 'Export this lecture\'s subtitles', onclick: () => exportLecture().catch((e) => { if (!e.stale) UXK.ui.toast(e.message, { kind: 'err' }); }) }),
-      el('button', { class: 'uxk-btn', text: 'Whole-course subtitles (Markdown)', onclick: () => exportCourseTranscript() }),
+      P.S.subs.courseExport && el('button', { class: 'uxk-btn', text: 'Whole-course subtitles (Markdown)', onclick: () => exportCourseTranscript() }),
     ]);
     wrap.appendChild(exp);
     const ok = await UXK.ui.modal({ title: 'Subtitles', body: wrap, width: 520, buttons: [{ label: 'Close', value: false }, { label: 'Apply', value: true, primary: true }], closeValue: false });
@@ -96,6 +96,7 @@
 
   P.exportAbort = null;
   async function exportCourseTranscript() {
+    if (!P.S.subs.courseExport) return UXK.ui.toast('Whole-course subtitle export is off. Turn it on in Settings → Subtitles & language learning.', { actions: [{ label: 'Open settings', onClick: () => UXK.bg({ type: 'openOptions', hash: 'subs' }) }] });
     if (!P.ctx.courseId) return UXK.ui.toast('Course info not found', { kind: 'err' });
     if (P.exportAbort) return UXK.ui.toast('Export already in progress');
     const ok = await UXK.ui.confirm('Export whole-course subtitles', 'Downloads the subtitles of every video lecture in order and saves them as one Markdown file.\nRequests are spaced out, so it may take several minutes depending on the number of lectures. For personal study only.', { okLabel: 'Start' });

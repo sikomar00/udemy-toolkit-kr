@@ -46,7 +46,7 @@ A **toolbar** is attached right below the video. It is always visible and never 
 |---|---|---|
 | **Speed** | 0.25x to 16x. The speed is remembered per course (or shared across all courses, in Settings), and re-applied if Udemy resets it when the lecture changes. Speeds chosen in Udemy's own menu are respected. The new speed is briefly shown on screen. | −, + and the speed number on the toolbar (click the number to toggle 1x ↔ the previous speed). Keys D / S / R |
 | **Dual Subs** | Shows two subtitle languages at once (primary + secondary). If Udemy shows its captions in a band under the video, the extension replaces that band with a box; if the captions are inside the video, it hides them and shows the two lines over the video. Machine translation can fill in a missing secondary language (off by default). Font size, position (drag the subtitles over the video), background opacity, and whether to show the primary and secondary lines are set in Settings. | Dual Subs on the toolbar (highlighted when on). Key V |
-| **Subtitles** | Choose the primary and secondary languages, turn on machine translation, export this lecture's subtitles (TXT, SRT or Markdown, original only or dual), or export the whole course's subtitles as one Markdown file. | Subtitles on the toolbar |
+| **Subtitles** | Choose the primary and secondary languages, turn on machine translation, export this lecture's subtitles (TXT, SRT or Markdown, original only or dual), or export the whole course's subtitles as one Markdown file (off by default; turn it on in Settings → Subtitles & language learning; for personal study only). | Subtitles on the toolbar |
 | **Loop** | Repeats the current sentence. Press again to stop. | Loop on the toolbar. Key L |
 | Sentence tools | Replay the current sentence, copy it, or save it to your sentence collection (original + translation + source). Saved sentences are exported from Saved sentences in Settings as a TSV for Anki or as CSV. | Keys Q / Y / K |
 | **Copy Transcript** | Copies the whole transcript of this lecture to the clipboard in one go. Subtitles do not have to be on, and translations are not mixed in. | Copy Transcript on the toolbar |
@@ -146,7 +146,7 @@ To update, overwrite the files in the same folder and click the reload icon on `
 cd tests
 npm install
 npx playwright install chromium
-npm test            # 96 unit tests + 189 integration tests (160 English + 29 Korean)
+npm test            # 96 unit tests + 191 integration tests (162 English + 29 Korean)
 npm run shots       # screenshots of the mock pages → tests/shots/
 ```
 

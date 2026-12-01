@@ -516,8 +516,23 @@ async function playerTests(page, mock, sw) {
   check('이 강의 SRT 이중 자막 (+한글 파일명)', srt.text.includes('00:00:00,000 --> 00:00:02,000') && srt.text.includes('안녕 세상') && srt.name === 'Python 부트캠프 테스트 - Lecture 1001.bilingual.srt', srt.name);
   await page.keyboard.press('Escape');
   await sleep(200);
-  // 코스 전체 자막
+  // 코스 전체 자막: 기본은 꺼짐(메뉴에 없음) → 설정에서 켜면 나타남
   check('Escape는 맨 위 모달만 닫음', (await page.$$('.uxk-modal')).length === 1);
+  check('코스 전체 자막: 기본 꺼짐이면 자막 메뉴에 버튼 없음', !(await page.$('.uxk-modal button:text("Whole-course subtitles (Markdown)")')));
+  while (await page.$('.uxk-modal')) { await page.keyboard.press('Escape'); await sleep(100); }
+  await page.click('.uxk-toolbar button[aria-label="More"]', { force: true });
+  await page.waitForSelector('.uxk-modal .uxk-menu-item');
+  check('코스 전체 자막: 기본 꺼짐이면 ⋯ 메뉴에도 없음', !(await page.$('.uxk-modal button:text("Whole-course subtitles (Markdown)")')));
+  while (await page.$('.uxk-modal')) { await page.keyboard.press('Escape'); await sleep(100); }
+  await page.context().serviceWorkers()[0].evaluate(async () => {
+    const cur = (await chrome.storage.sync.get('uxk_settings')).uxk_settings || {};
+    cur.subs = { ...(cur.subs || {}), courseExport: true };
+    cur._rev = Date.now() + 500;
+    await chrome.storage.sync.set({ uxk_settings: cur });
+  });
+  await sleep(500);
+  await page.click('.uxk-tb-subs', { force: true });
+  await page.waitForSelector('.uxk-modal button:text("Whole-course subtitles (Markdown)")', { timeout: 5000 });
   await page.click('.uxk-modal button:text("Whole-course subtitles (Markdown)")');
   await page.locator('.uxk-modal-back').last().locator('.uxk-btn-primary').click();
   const courseMd = await new Promise((resolve, reject) => {

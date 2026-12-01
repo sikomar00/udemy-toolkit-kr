@@ -48,6 +48,7 @@
       showPrimary: true,
       showSecondary: true,
       hideNative: true,
+      courseExport: false, // 코스 전체 자막 일괄 내보내기 (옵트인: 강의 전체 텍스트를 한 파일로 복제하므로 기본 꺼짐)
     },
     player: {
       toolbar: true,
