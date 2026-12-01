@@ -25,7 +25,7 @@ Made for you if you:
 - Hotkeys for everything: D / S speed, Z / X seek, N / P next or previous lecture, V dual subtitles, Alt+N note, Alt+S capture, Alt+P picture-in-picture, Alt+T wide view, H help. Every key can be changed, and Udemy's own keys keep working.
 
 **Transcript, notes and capture**
-- Copy the whole lecture transcript in one click. Export subtitles as TXT, SRT or Markdown (also bilingual), or the whole course as one Markdown file.
+- Copy the whole lecture transcript in one click. Export a lecture's subtitles as TXT, SRT or Markdown (also bilingual).
 - Timestamped notes that link back to the exact second, exportable as Markdown. Frame capture, picture-in-picture, wide view.
 - Time left per section at your current speed, and mark a whole section complete in one click.
 

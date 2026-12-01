@@ -7,6 +7,8 @@ Udemy 내 학습 페이지, 강의 플레이어, 검색·강의 소개 페이지
 
 **[Chrome 웹 스토어에서 설치하기](https://chromewebstore.google.com/detail/ckeooonobjmkdpdhijpphdhpploabmbl)** · 문제나 제안은 [GitHub Issues](https://github.com/sikomar00/udemy-toolkit-kr/issues)에 남겨 주세요. 도움이 됐다면 [커피 한 잔 후원](https://buymeacoffee.com/ys_doing1)도 큰 힘이 됩니다.
 
+> **Udemy와 무관한 비공식 도구입니다.** Udemy, Inc.와 제휴하거나 승인·후원을 받지 않았으며, "Udemy"는 Udemy, Inc.의 상표입니다.
+
 ## 스크린샷
 
 아래 그림은 **실제 Udemy 화면**에서 확장을 켜고 직접 찍은 것입니다. 계정 정보가 보이는 머리글은 잘라 냈고, 강의 영상 장면은 저작권 때문에 흐리게 가렸습니다.
@@ -47,7 +49,7 @@ Udemy 내 학습 페이지, 강의 플레이어, 검색·강의 소개 페이지
 |---|---|---|
 | **배속** | 0.25~16배속. 코스별로 속도를 기억하고(설정에서 "모든 코스 공통"으로 바꿀 수 있음), 강의가 바뀔 때 Udemy가 속도를 되돌리면 다시 적용합니다. Udemy 속도 메뉴로 바꾼 값은 그대로 따릅니다. 속도가 바뀌면 화면에 잠깐 표시됩니다. | 도구 막대의 −, +, 속도 숫자(누르면 1배속 ↔ 이전 속도). 키 D / S / R |
 | **Dual Subs** | 자막 두 언어를 동시에 보여 줍니다(원문 + 보조). 영상 아래 Udemy 기본 자막 띠가 있으면 그 자리를 박스로 대체하고, 영상 안에 있으면 기본 자막을 숨기고 영상 위에 보여 줍니다. 보조 자막이 없으면 기계번역을 쓸 수 있습니다(기본 꺼짐). 글자 크기, 위치(영상 위 자막은 끌어서 이동), 배경 진하기, 원문·보조 줄 표시를 설정에서 고릅니다. | 도구 막대 Dual Subs(켜지면 색이 바뀜). 키 V |
-| **Subtitles** | 원문·보조 자막 언어 고르기, 기계번역 켜기, 이 강의 자막 내보내기(TXT·SRT·Markdown, 원문만 또는 이중), 코스 전체 자막을 Markdown 한 파일로 내보내기. | 도구 막대 Subtitles |
+| **Subtitles** | 원문·보조 자막 언어 고르기, 기계번역 켜기, 이 강의 자막 내보내기(TXT·SRT·Markdown, 원문만 또는 이중), 코스 전체 자막을 Markdown 한 파일로 내보내기(기본 꺼짐, 설정 → 자막·어학 학습에서 켬. 개인 학습용). | 도구 막대 Subtitles |
 | **Loop** | 지금 문장을 계속 반복합니다. 한 번 더 누르면 끕니다. | 도구 막대 Loop. 키 L |
 | 문장 도구 | 지금 문장 다시 듣기, 복사, 문장 수집함에 저장(원문+번역+출처). 수집한 문장은 설정의 Saved sentences에서 Anki용 TSV나 CSV로 내보냅니다. | 키 Q / Y / K |
 | **Copy Transcript** | 이 강의의 원문 대본 전체를 클립보드에 한 번에 복사합니다. 자막을 켜지 않아도 되고, 번역은 섞이지 않습니다. | 도구 막대 Copy Transcript |
@@ -145,7 +147,7 @@ My Course Tools 패널, 대화상자, 알림, 팝업, 설정 화면은 키보드
 cd tests
 npm install
 npx playwright install chromium
-npm test            # 단위 96개 + 통합 189개 (영어 160 + 한국어 29)
+npm test            # 단위 96개 + 통합 191개 (영어 162 + 한국어 29)
 npm run shots       # 화면 캡처 → tests/shots/
 ```
 

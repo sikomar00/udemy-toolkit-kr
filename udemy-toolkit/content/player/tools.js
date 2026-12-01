@@ -82,7 +82,7 @@
       act('View / export my notes', P.openNotes),
       act('Time left by section', async () => { await P.computeRemaining(); P.updatePill(); P.showRemainingDetail(); }),
       act('Export this lecture\'s subtitles', () => P.exportLecture().catch((e) => UXK.ui.toast(e.message, { kind: 'err' }))),
-      act('Whole-course subtitles (Markdown)', P.exportCourseTranscript),
+      ...(P.S.subs.courseExport ? [act('Whole-course subtitles (Markdown)', P.exportCourseTranscript)] : []),
       act(`Turn ${P.S.player.theater ? 'off' : 'on'} wide view`, () => P.run('theater')),
       act('Shortcut help', showHelp),
       act('Open settings (saved sentences · study stats)', () => UXK.bg({ type: 'openOptions' })),
