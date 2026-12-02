@@ -42,9 +42,10 @@ Made for you if you:
 **Privacy**
 - No account, no ads, no analytics, no developer server. Notes, sentences, tags and stats stay in your browser.
 - Settings may sync through your Chrome account. Subtitle sentences are sent to Google Translate only if you turn on machine translation.
+- The feedback form (Google Forms) opens only when you click "Send feedback". The link pre-fills the extension version and interface language; nothing is sent until you press Submit.
 
 Source code (MIT): https://github.com/sikomar00/udemy-toolkit-kr
-Bug reports and ideas: https://github.com/sikomar00/udemy-toolkit-kr/issues
+Bug reports and ideas: ⋯ menu below the video → "Suggest a feature or report a problem" (no GitHub account needed), or https://github.com/sikomar00/udemy-toolkit-kr/issues
 If it saves you time, you can buy me a coffee: https://buymeacoffee.com/ys_doing1
 
 "Udemy" is a trademark of Udemy, Inc.
@@ -64,7 +65,7 @@ Make studying on Udemy easier: course library tools, lecture playback tools and 
 ## Privacy practices (answers)
 - Data is not sold or used for advertising, credit or unrelated purposes.
 - No remote code: all code ships in the package (no `eval`, no remote scripts).
-- Data leaves the browser only when machine translation is turned on (subtitle sentences go to Google Translate) and for requests to Udemy's own servers made with your signed-in session.
+- Data leaves the browser only (1) when machine translation is turned on (subtitle sentences go to Google Translate), (2) when you open and submit the feedback form (Google Forms; the link pre-fills the extension version and interface language), and (3) for requests to Udemy's own servers made with your signed-in session.
 
 ## Images to prepare
 - Icon 128x128: `udemy-toolkit/icons/128.png`.

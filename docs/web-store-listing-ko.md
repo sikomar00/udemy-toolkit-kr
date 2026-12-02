@@ -41,9 +41,10 @@ Udemy로 공부할 때 쓰는 무료·오픈소스(MIT) 도구입니다. 비공�
 개인정보
 - 계정·광고·분석 도구·개발자 서버가 없습니다. 메모, 문장, 태그, 학습 기록은 내 브라우저에만 있습니다.
 - 설정은 Chrome 계정으로 동기화될 수 있습니다. 기계번역을 켤 때만 자막 문장이 구글 번역으로 보내집니다.
+- '의견 보내기'를 직접 누를 때만 구글 설문지가 새 탭으로 열립니다(확장 버전·화면 언어가 미리 채워짐). 쓴 내용은 '제출'을 눌러야 전송됩니다.
 
 소스 코드(MIT): https://github.com/sikomar00/udemy-toolkit-kr
-문제 제보·아이디어: https://github.com/sikomar00/udemy-toolkit-kr/issues
+문제 제보·아이디어: 영상 아래 ⋯ 메뉴 → '기능 제안·문제 제보'(GitHub 계정 필요 없음), 또는 https://github.com/sikomar00/udemy-toolkit-kr/issues
 도움이 됐다면 커피 한 잔 후원: https://buymeacoffee.com/ys_doing1
 
 "Udemy"는 Udemy, Inc.의 상표입니다.
